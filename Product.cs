@@ -135,4 +135,17 @@ class Product
         Console.WriteLine($"  НДС ({VatRate * 100:F0}%): {CalculateVat(quantity):F2} руб.");
         Console.WriteLine($"  ИТОГО: {CalculateTotal(quantity):F2} руб.");
     }
+
+    /// <summary>Уценка товара на заданный процент (от 0 до 100).</summary>
+    public bool ApplyMarkdown(decimal percent)
+    {
+        if (percent <= 0 || percent >= 100)
+        {
+            Console.WriteLine("  Уценка должна быть больше 0 и меньше 100%!");
+            return false;
+        }
+        _price = _price * (1 - percent / 100);
+        Console.WriteLine($"  Применена уценка {percent}%. Новая цена: {_price:F2} руб.");
+        return true;
+    }
 }
