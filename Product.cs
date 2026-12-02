@@ -95,7 +95,7 @@ class Product
     /// <summary>Итоговая стоимость = сумма − скидка + НДС.</summary>
     public decimal CalculateTotal(int quantity)
     {
-        return CalculateSubtotal(quantity) + CalculateDiscount(quantity) + CalculateVat(quantity);
+        return CalculateSubtotal(quantity) - CalculateDiscount(quantity) + CalculateVat(quantity);
     }
 
     // === ИЗМЕНЕНИЕ СОСТОЯНИЯ ===
