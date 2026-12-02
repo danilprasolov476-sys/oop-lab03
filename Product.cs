@@ -53,4 +53,86 @@ class Product
             _stock = value;
         }
     }
+
+    // === РАСЧЁТЫ ===
+
+    public const decimal VatRate = 0.20m;   // НДС 20%
+
+    private static void CheckQuantity(int quantity)
+    {
+        if (quantity <= 0)
+            throw new ArgumentException($"Количество должно быть положительным! Получено: {quantity}");
+    }
+
+    /// <summary>Сумма без скидки: цена × количество.</summary>
+    public decimal CalculateSubtotal(int quantity)
+    {
+        CheckQuantity(quantity);
+        return _price * quantity;
+    }
+
+    /// <summary>Ставка скидки: от 5 шт. — 5%, от 10 шт. — 10%, от 20 шт. — 15%.</summary>
+    public decimal CalculateDiscountRate(int quantity)
+    {
+        if (quantity >= 20) return 0.15m;
+        if (quantity >= 10) return 0.10m;
+        if (quantity >= 5) return 0.05m;
+        return 0m;
+    }
+
+    /// <summary>Размер скидки в рублях.</summary>
+    public decimal CalculateDiscount(int quantity)
+    {
+        return CalculateSubtotal(quantity) * CalculateDiscountRate(quantity);
+    }
+
+    /// <summary>НДС, начисляемый на сумму после скидки.</summary>
+    public decimal CalculateVat(int quantity)
+    {
+        return (CalculateSubtotal(quantity) - CalculateDiscount(quantity)) * VatRate;
+    }
+
+    /// <summary>Итоговая стоимость = сумма − скидка + НДС.</summary>
+    public decimal CalculateTotal(int quantity)
+    {
+        return CalculateSubtotal(quantity) - CalculateDiscount(quantity) + CalculateVat(quantity);
+    }
+
+    // === ИЗМЕНЕНИЕ СОСТОЯНИЯ ===
+
+    public bool Sell(int quantity)
+    {
+        CheckQuantity(quantity);
+        if (quantity > _stock)
+        {
+            Console.WriteLine($"  Недостаточно товара «{Name}»! В наличии: {_stock}, запрошено: {quantity}");
+            return false;
+        }
+        _stock -= quantity;
+        Console.WriteLine($"  Продано {quantity} шт. товара «{Name}». Остаток: {_stock}");
+        return true;
+    }
+
+    public void Restock(int amount)
+    {
+        CheckQuantity(amount);
+        _stock += amount;
+        Console.WriteLine($"  Склад пополнен: «{Name}» +{amount} шт. Остаток: {_stock}");
+    }
+
+    // === ВЫВОД ИНФОРМАЦИИ ===
+
+    public void DisplayInfo(int quantity)
+    {
+        Console.WriteLine($"\n{new string('=', 55)}");
+        Console.WriteLine($"Товар: {Name}");
+        Console.WriteLine($"  Категория: {_category}");
+        Console.WriteLine($"  Цена за единицу: {_price:F2} руб.");
+        Console.WriteLine($"  Остаток на складе: {_stock} шт.");
+        Console.WriteLine($"  --- Расчёт для {quantity} шт. ---");
+        Console.WriteLine($"  Сумма без скидки: {CalculateSubtotal(quantity):F2} руб.");
+        Console.WriteLine($"  Скидка ({CalculateDiscountRate(quantity) * 100:F0}%): {CalculateDiscount(quantity):F2} руб.");
+        Console.WriteLine($"  НДС ({VatRate * 100:F0}%): {CalculateVat(quantity):F2} руб.");
+        Console.WriteLine($"  ИТОГО: {CalculateTotal(quantity):F2} руб.");
+    }
 }
